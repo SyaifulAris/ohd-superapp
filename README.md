@@ -1,5 +1,9 @@
 # OHD Superapp
 
+## ▶ [BUKA APP TERUS](https://syaifularis.github.io/ohd-superapp/)
+
+https://syaifularis.github.io/ohd-superapp/
+
 Alat kesihatan pekerjaan untuk Android, iPhone dan Windows. 29 alat, berfungsi tanpa internet, dwibahasa BM/EN.
 
 | Peranti | Cara pasang |
@@ -24,7 +28,7 @@ Dinaik taraf daripada projek asal [ihsanmyhealth-art/ohd-superapp](https://githu
 Rekod disimpan dalam peranti sahaja. No. KP disembunyikan sebelum rekod disimpan. Jangan simpan data pesakit dalam repo ini.
 
 ## Had
-Alat saringan sahaja, bukan pengganti alat ukur yang ditentukur, orang yang kompeten atau diagnosis doktor. Projek asal tidak menyatakan lesen. MMSE, Epworth, STOP-Bang, IPSS dan soal selidik lain ialah hak cipta pemilik masing-masing; dapatkan kebenaran sebelum penggunaan rasmi.
+Alat saringan sahaja, bukan pengganti alat ukur yang ditentukur, orang yang kompeten atau diagnosis doktor. Projek asal digunakan dan diedarkan secara awam dengan izin pemiliknya. MMSE, Epworth, STOP-Bang, IPSS dan soal selidik lain ialah hak cipta pemilik masing-masing; dapatkan kebenaran sebelum penggunaan rasmi.
 
 ## Bina sendiri
 `npm install && npm test && npm run build` → `dist/`. Untuk keluaran baharu, naikkan `version` dalam `package.json`.
