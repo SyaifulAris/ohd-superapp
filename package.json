@@ -1,0 +1,3 @@
+{ "name": "ohd-superapp", "version": "11.0.0", "private": true, "type": "module",
+  "scripts": { "test": "node --test test/engines.test.mjs", "build": "node build/build.mjs" },
+  "dependencies": { "@resvg/resvg-js": "2.6.2", "html5-qrcode": "2.3.8" } }

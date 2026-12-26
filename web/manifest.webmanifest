@@ -1,0 +1,3 @@
+{"id":"./","name":"OHD Superapp","short_name":"OHD Superapp","description":"Alat kesihatan pekerjaan untuk Android, iPhone dan Windows","lang":"ms","start_url":"./","scope":"./","display":"standalone","background_color":"#0f3d3a","theme_color":"#0f3d3a","categories":["medical","productivity"],
+"icons":[{"src":"icons/icon-192.png","sizes":"192x192","type":"image/png"},{"src":"icons/icon-512.png","sizes":"512x512","type":"image/png"},{"src":"icons/maskable-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}],
+"shortcuts":[{"name":"Meter bunyi","url":"./#/t/slm"},{"name":"Tekanan haba (WBGT)","url":"./#/t/wbgt"},{"name":"Rekod","url":"./#/records"}]}

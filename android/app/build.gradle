@@ -1,0 +1,17 @@
+plugins { id 'com.android.application' }
+def ks = System.getenv('OHD_KEYSTORE')
+android {
+    namespace 'com.syaifularis.ohdsuperapp'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'com.syaifularis.ohdsuperapp'
+        minSdk 26
+        targetSdk 34
+        versionCode((System.getenv('OHD_BUILD') ?: '1').toInteger() + 1100)
+        versionName System.getenv('OHD_VERSION') ?: 'dev'
+    }
+    signingConfigs { if (ks) release { storeFile file(ks); storePassword System.getenv('OHD_KEY_PASS'); keyAlias 'ohd'; keyPassword System.getenv('OHD_KEY_PASS') } }
+    buildTypes { release { minifyEnabled false; signingConfig ks ? signingConfigs.release : signingConfigs.debug } }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
+dependencies { implementation 'androidx.webkit:webkit:1.11.0' }
