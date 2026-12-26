@@ -8,16 +8,31 @@
   const theme = m => { const d = m === 'dark' || (m === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches); document.documentElement.dataset.theme = d ? 'dark' : 'light'; };
   theme(O.LS.get('theme', 'auto'));
 
+  const icon = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${window.OHDIcons[k] || ''}</svg>`;
+  /* Jam, tarikh dan ucapan langsung */
+  function clock() {
+    let last = ''; const loc = O.lang === 'en' ? 'en-MY' : 'ms-MY', two = n => String(n).padStart(2, '0');
+    const tick = () => {
+      const d = new Date(), h = d.getHours(), p = OHDHero.phase(h);
+      $('#ck').innerHTML = `${two(h)}:${two(d.getMinutes())}<small>:${two(d.getSeconds())}</small>`;
+      const key = d.toDateString() + h; if (key === last) return; last = key;
+      $('#gr').textContent = h < 12 && h >= 5 ? t('Selamat pagi', 'Good morning') : h >= 12 && h < 14 ? t('Selamat tengah hari', 'Good afternoon') : h >= 14 && h < 19 ? t('Selamat petang', h < 18 ? 'Good afternoon' : 'Good evening') : t('Selamat malam', 'Good evening');
+      $('#dt').textContent = d.toLocaleDateString(loc, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+      if ($('#pic').dataset.p !== p) { $('#pic').dataset.p = p; $('#pic').innerHTML = OHDHero.svg(h); }
+    };
+    tick(); const id = setInterval(tick, 1000); return () => clearInterval(id);
+  }
+
   function home() {
-    const fav = O.LS.get('fav', []), dark = document.documentElement.dataset.theme === 'dark';
-    const tile = x => { const c = O.CATS.find(k => k[0] === x.cat)[3], on = fav.includes(x.id), ext = typeof x.run === 'string'; return `<div class="tile"><a href="${ext ? x.run : '#/t/' + x.id}"${ext ? ' target="_blank" rel="noopener"' : ''}><span class="code" style="color:${dark ? `color-mix(in srgb,${c} 45%,white)` : c};font-weight:800">${x.code}</span><b>${esc(nm(x))}</b><small>${esc(desc(x))}</small></a><button class="star${on ? ' on' : ''}" data-f="${x.id}" aria-pressed="${on}" aria-label="${t('Kegemaran', 'Favourite')}: ${esc(nm(x))}">${on ? '★' : '☆'}</button></div>`; };
-    view.innerHTML = `<div><input class="search" type="search" placeholder="${t('Cari alat, contoh: bunyi, REBA, stres', 'Search tools, e.g. noise, REBA, stress')}" aria-label="${t('Cari', 'Search')}"><div id="ls"></div></div>`;
+    const fav = O.LS.get('fav', []);
+    const tile = x => { const c = O.CATS.find(k => k[0] === x.cat)[3], on = fav.includes(x.id), ext = typeof x.run === 'string'; return `<div class="tile"><a href="${ext ? x.run : '#/t/' + x.id}"${ext ? ' target="_blank" rel="noopener"' : ''}><span class="ico" style="background:linear-gradient(145deg,color-mix(in srgb,${c} 78%,white),${c})">${icon(x.id)}</span><b>${esc(nm(x))}</b><small>${esc(desc(x))}</small></a><button class="star${on ? ' on' : ''}" data-f="${x.id}" aria-pressed="${on}" aria-label="${t('Kegemaran', 'Favourite')}: ${esc(nm(x))}">${on ? '★' : '☆'}</button></div>`; };
+    view.innerHTML = `<div><section class="hero"><div id="pic"></div><div class="when"><p id="gr"></p><time id="ck"></time><p id="dt"></p></div></section><input class="search" type="search" placeholder="${t('Cari alat, contoh: bunyi, REBA, stres', 'Search tools, e.g. noise, REBA, stress')}" aria-label="${t('Cari', 'Search')}"><div id="ls"></div></div>`;
     const draw = q => { q = q.toLowerCase().trim(); const hit = x => !q || [x.id, x.code, x.ms, x.en, x.dms, x.den].join(' ').toLowerCase().includes(q); let h = '';
       if (!q && fav.length) h += `<h2>${t('Kegemaran', 'Favourites')}</h2><div class="grid">${O.TOOLS.filter(x => fav.includes(x.id)).map(tile).join('')}</div>`;
-      for (const c of O.CATS) { const L = O.TOOLS.filter(x => x.cat === c[0] && hit(x)); if (L.length) h += `<h2>${t(c[1], c[2])}</h2><div class="grid">${L.map(tile).join('')}</div>`; }
+      for (const c of O.CATS) { const L = O.TOOLS.filter(x => x.cat === c[0] && hit(x)); if (L.length) h += `<h2 style="--c:${c[3]}">${t(c[1], c[2])}</h2><div class="grid">${L.map(tile).join('')}</div>`; }
       $('#ls').innerHTML = h || `<p class="mut">${t('Tiada alat sepadan. Cuba perkataan lain.', 'No matching tool. Try another word.')}</p>`;
       $('#ls').querySelectorAll('[data-f]').forEach(b => b.onclick = () => { const i = fav.indexOf(b.dataset.f); i < 0 ? fav.push(b.dataset.f) : fav.splice(i, 1); O.LS.set('fav', fav); draw(q); }); };
-    view.querySelector('.search').oninput = e => draw(e.target.value); draw('');
+    view.querySelector('.search').oninput = e => draw(e.target.value); draw(''); cleanup = clock();
   }
 
   /* Alat asal dalam iframe + bar simpan/cetak */
@@ -84,7 +99,7 @@
     const h = location.hash.slice(2), p = h.split('/'); view.className = ''; view.innerHTML = ''; view.scrollTop = 0;
     const tab = p[0] === 'records' || p[0] === 'r' ? 1 : p[0] === 'settings' ? 2 : 0;
     $('#title').textContent = ['OHD Superapp', t('Rekod', 'Records'), t('Tetapan', 'Settings')][tab];
-    $('#nav').innerHTML = [['#/', t('Alat', 'Tools')], ['#/records', t('Rekod', 'Records')], ['#/settings', t('Tetapan', 'Settings')]].map(([u, l], i) => `<a href="${u}"${i === tab ? ' class="on" aria-current="page"' : ''}>${l}</a>`).join('');
+    $('#nav').innerHTML = [['#/', t('Alat', 'Tools')], ['#/records', t('Rekod', 'Records')], ['#/settings', t('Tetapan', 'Settings')]].map(([u, l], i) => `<a href="${u}"${i === tab ? ' class="on" aria-current="page"' : ''}>${icon(['_tools', '_records', '_settings'][i])}${l}</a>`).join('');
     const sub = p[0] === 't' || p[0] === 'r'; $('#back').hidden = !sub; $('#nav').hidden = p[0] === 't'; $('#nav').style.display = p[0] === 't' ? 'none' : '';
     $('#back').onclick = () => go(p[0] === 'r' ? '#/records' : '#/');
     $('#lang').textContent = O.lang === 'en' ? 'BM' : 'EN'; document.documentElement.lang = O.lang;
