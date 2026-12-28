@@ -41,7 +41,7 @@
       <button class="opt" id="s-pr">${ic('print')}<span><b>${t('Cetak', 'Print')}</b><small>A4</small></span></button>
       <label class="f">${t('E-mel penerima (pilihan)', 'Recipient email (optional)')}<input type="email" autocomplete="email" placeholder="nama@contoh.com"></label>
       <button class="opt" id="s-em">${ic('mail')}<span><b>${t('Hantar e-mel', 'Send email')}</b><small>${native ? t('PDF dilampirkan terus', 'PDF attached for you') : t('PDF dimuat turun; lampirkan pada e-mel yang dibuka', 'PDF downloads; attach it to the email that opens')}</small></span></button>
-      <p class="mut">${t('Keputusan ini maklumat kesihatan. Semak penerima sebelum menghantar.', 'This result is health information. Check the recipient before sending.')}</p><button class="btn alt" id="s-x">${t('Tutup', 'Close')}</button>`;
+      <p class="mut">${r.foot ? '<b>' + O.esc(r.foot) + '</b> ' : ''}${t('Keputusan ini maklumat kesihatan. Semak penerima sebelum menghantar.', 'This result is health information. Check the recipient before sending.')}</p><button class="btn alt" id="s-x">${t('Tutup', 'Close')}</button>`;
     document.body.append(dlg); const q = s => dlg.querySelector(s), close = () => { dlg.close(); dlg.remove(); };
     const ready = O.pdf(r).then(b => (file = new File([b], name, { type: 'application/pdf' })));
     ready.catch(() => { });

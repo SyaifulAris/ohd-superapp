@@ -4,7 +4,7 @@
 
 https://syaifularis.github.io/ohd-superapp/
 
-Alat kesihatan pekerjaan untuk Android, iPhone dan Windows. 30 alat, berfungsi tanpa internet, dwibahasa BM/EN.
+Alat kesihatan pekerjaan untuk Android, iPhone dan Windows. 31 alat, berfungsi tanpa internet, dwibahasa BM/EN.
 
 | Peranti | Cara pasang |
 |---|---|
