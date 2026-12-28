@@ -188,6 +188,11 @@
     const S = rows(el, '#st', i => `<h3>${t('Peringkat', 'Stage')} ${i}</h3><div class="row">${txt('sw', t('Minggu / tarikh', 'Week / dates'))}${txt('sh', t('Jam sehari, hari seminggu', 'Hours a day, days a week'))}</div>${txt('sd', t('Tugas', 'Duties'))}${txt('sc', t('Syarat naik ke peringkat seterusnya', 'Condition to move on'))}`, 0, 0);
     el.querySelector('#am').onclick = M.add; el.querySelector('#as').onclick = S.add;
     el.querySelector('[name=out]').onchange = e => { const v = e.target.value; el.querySelector('#more').hidden = v !== 'more'; el.querySelector('#perm').hidden = v !== 'perm'; if (v === 'adj' && !M.list().length) M.add(); };
+    if (O.ffwPre) { // daripada penilaian pekerja: tanpa maklumat klinikal
+      const pre = O.ffwPre; O.ffwPre = null; Object.entries(pre.f).forEach(([n, x]) => { const f = el.querySelector(`[name=${n}]`); if (f) f.value = x; });
+      pre.ms.forEach(x => { M.add(); const r = M.list().at(-1); r.querySelector('[name=mk]').value = x.k; r.querySelector('[name=mt]').value = x.t; r.querySelector('[name=mw]').value = x.w; r.querySelector('[name=md]').value = x.d; });
+      el.querySelector('#more').hidden = pre.f.out !== 'more'; el.querySelector('#perm').hidden = pre.f.out !== 'perm';
+    }
     el.querySelector('#ok').onclick = () => {
       const v = n => val(el, n), on = n => el.querySelector(`[name=${n}]`).checked, stop = (n, m) => { const x = el.querySelector(`[name=${n}]`); x.scrollIntoView({ block: 'center' }); x.focus({ preventScroll: true }); O.toast(m); };
       for (const [n, m] of [['_name', t('Isi nama pekerja', 'Enter the worker name')], ['job', t('Isi jawatan', 'Enter the job title')], ['q', t('Isi soalan rujukan', 'Enter the referral question')], ['ess', t('Isi tugas utama', 'Enter the essential tasks')], ['out', t('Pilih keputusan', 'Choose an outcome')], ['dn', t('Isi nama doktor', 'Enter the doctor name')], ['mmc', t('Isi no. MMC', 'Enter the MMC number')]]) if (!v(n)) return stop(n, m);
@@ -216,6 +221,7 @@
     };
   }
 
+  O.ui = { val, inp, txt, sel, rows, result, esc }; O.tool = x => ({ id: x[0], cat: x[1], code: x[2], ms: x[3], en: x[4], dms: x[5], den: x[6], run: x[7] });
   O.TOOLS = [
     ['slm', 'env', 'dB', 'Meter bunyi', 'Sound level meter', 'LAeq, LAmax, LCpeak secara langsung', 'Live LAeq, LAmax, LCpeak', slm],
     ['lux', 'env', 'lx', 'Luxmeter', 'Lux meter', 'Purata, keseragaman, julat kawasan', 'Average, uniformity, area range', lux],
@@ -247,6 +253,6 @@
     ['Alvarado', 'clin', 'ALV', 'Alvarado', 'Alvarado', 'Risiko apendisitis akut', 'Acute appendicitis risk'],
     ['hirarc', 'saf', '5×5', 'HIRARC', 'HIRARC', 'Kenal pasti hazard, nilai risiko', 'Identify hazards, rate risk', hirarc],
     ['stats', 'saf', 'FR', 'Statistik kemalangan', 'Accident statistics', 'Kadar kemalangan, kekerapan, keterukan', 'Incident, frequency, severity rates', stats]
-  ].map(x => ({ id: x[0], cat: x[1], code: x[2], ms: x[3], en: x[4], dms: x[5], den: x[6], run: x[7] }));
-  O.CATS = [['ffw', 'Laporan kepada majikan', 'Report to employer', '#0b6e69'], ['env', 'Persekitaran kerja', 'Work environment', '#0b6e69'], ['ergo', 'Ergonomik', 'Ergonomics', '#a85b00'], ['psy', 'Psikososial', 'Psychosocial', '#7a4b9c'], ['clin', 'Saringan klinikal', 'Clinical screening', '#2561a8'], ['saf', 'Keselamatan', 'Safety', '#b3261e']];
+  ].map(O.tool);
+  O.CATS = [['ffw', 'Fitness for Work', 'Fitness for Work', '#0b6e69'], ['env', 'Persekitaran kerja', 'Work environment', '#0b6e69'], ['ergo', 'Ergonomik', 'Ergonomics', '#a85b00'], ['psy', 'Psikososial', 'Psychosocial', '#7a4b9c'], ['clin', 'Saringan klinikal', 'Clinical screening', '#2561a8'], ['saf', 'Keselamatan', 'Safety', '#b3261e']];
 })();

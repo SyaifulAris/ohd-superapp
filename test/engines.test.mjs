@@ -34,3 +34,19 @@ test('penapis pemberat A/C ikut IEC 61672', () => {
     for (const [f, a, t] of [[63, -26.2, .3], [125, -16.1, .3], [250, -8.6, .3], [500, -3.2, .3], [1000, 0, .1], [2000, 1.2, .3], [4000, 1, .6], [8000, -1.1, 1.6]]) near(dA(f), a, t);
     near(dC(63), -.8, .2); near(dC(125), -.2, .2); }
 });
+
+test('FFW pekerja: cadangan', () => {
+  globalThis.window = globalThis; const O = globalThis.OHD = { ui: {}, t: a => a, tool: x => ({ id: x[0] }), TOOLS: [{ id: 'ffw' }] };
+  (0, eval)(fs.readFileSync(new URL('../web/js/ffwe.js', import.meta.url), 'utf8'));
+  const all = (T, s = 'n') => Object.fromEntries(O.ffwTests(T).map(k => [k, s])), base = { tasks: ['height'], cond: {}, sys: 120, dia: 80, fn: {}, test: all(['height']) }, ev = o => O.ffwEval({ ...base, ...o });
+  assert.equal(ev({}).out, 'fit'); assert.equal(ev({ test: {} }).out, 'more');
+  const a = ev({ cond: { loc: 'u' } }); assert.equal(a.out, 'more'); assert.deepEqual(a.hold, ['height']); assert.equal(a.mods[0].k, 1);
+  assert.equal(ev({ sys: 180, dia: 100 }).hold.length, 1); assert.equal(ev({ sys: 179, dia: 109 }).hold.length, 0); assert.equal(ev({ sys: 150, dia: 110 }).hold.length, 1);
+  assert.equal(ev({ ess: 11 }).out, 'more'); assert.equal(ev({ ess: 10 }).out, 'fit'); assert.equal(ev({ fn: { bal: 'no' } }).out, 'temp'); assert.equal(ev({ fn: { mob: 'lim' } }).out, 'adj');
+  const m = O.ffwEval({ tasks: ['lift'], cond: { msk: 's' }, sys: 120, dia: 80, fn: { lift: 'lim' }, test: { lft: 'n' } }); assert.equal(m.out, 'adj'); assert.equal(new Set(m.mods.map(x => x.task + x.w[1])).size, m.mods.length);
+  const D = O.ffwData, diag = /diabet|sawan|jantung|asma|kemurungan|kanser|mengandung|gula|seizure|cardiac|asthma|depress|cancer|pregnan|sugar|sleep apn/i;
+  for (const x of [...Object.values(D.BANK).flat(), ...Object.values(D.FNBANK)]) { assert.ok(!diag.test(x.w.join(' ')), x.w[0]); assert.ok(!x.task || D.TASK[x.task], x.task); }
+  for (const [, v] of Object.entries(D.COND)) for (const k of v[1].split(' ')) assert.ok(D.TASK[k], k); for (const x of D.PRE) for (const k of x[1].split(' ')) assert.ok(D.TASK[k], k);
+  for (const v of Object.values(D.TASK)) for (const k of v[2].split(' ').filter(Boolean)) assert.ok(D.TEST[k], k); for (const k in D.TASK) if (D.TASK[k][1]) assert.ok(D.noTask(k).w[0] && D.noTask(k).w[1], k);
+  assert.deepEqual(O.TOOLS.map(x => x.id), ['ffwe', 'ffw']);
+});
