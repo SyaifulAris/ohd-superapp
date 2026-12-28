@@ -109,10 +109,11 @@
     $('#wi').onclick = () => { if (confirm(t('Padam SEMUA rekod dan tetapan pada peranti ini? Tindakan ini kekal.', 'Delete ALL records and settings on this device? This is permanent.'))) { try { localStorage.clear(); } catch (e) { } location.reload(); } };
   }
 
+  let stale = false;
   function go(h) { if (location.hash === h) route(); else location.hash = h; }
   function route() {
     if (cleanup) { try { cleanup(); } catch (e) { } cleanup = null; }
-    const h = location.hash.slice(2), p = h.split('/'); view.className = ''; view.innerHTML = ''; view.scrollTop = 0;
+    const h = location.hash.slice(2), p = h.split('/'); if (stale && p[0] !== 't') return location.reload(); view.className = ''; view.innerHTML = ''; view.scrollTop = 0;
     const tab = p[0] === 'records' || p[0] === 'r' ? 1 : p[0] === 'settings' ? 2 : 0;
     $('#title').textContent = ['OHD Superapp', t('Rekod', 'Records'), t('Tetapan', 'Settings')][tab];
     $('#nav').innerHTML = [['#/', t('Alat', 'Tools')], ['#/records', t('Rekod', 'Records')], ['#/settings', t('Tetapan', 'Settings')]].map(([u, l], i) => `<a href="${u}"${i === tab ? ' class="on" aria-current="page"' : ''}>${icon(['_tools', '_records', '_settings'][i])}${l}</a>`).join('');
@@ -126,6 +127,11 @@
   // Dipanggil oleh butang Back Android: pulangkan true jika app telah mengendalikannya
   window.__ohdBack = () => { if (!$('#back').hidden) { $('#back').click(); return true; } if (location.hash && location.hash !== '#/') { go('#/'); return true; } return false; };
   addEventListener('hashchange', route); addEventListener('beforeinstallprompt', e => { e.preventDefault(); prompt = e; if (location.hash === '#/settings') settings(); });
-  if ('serviceWorker' in navigator && !O.native && !window.OHDDesktop && location.protocol === 'https:' || location.hostname === 'localhost') navigator.serviceWorker?.register('sw.js').catch(() => { });
+  // Versi baharu dipakai terus; borang yang sedang diisi tidak diganggu sehingga pengguna keluar daripadanya
+  if (navigator.serviceWorker && !O.native && !window.OHDDesktop && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+    const sw = navigator.serviceWorker, had = !!sw.controller;
+    sw.addEventListener('controllerchange', () => { if (!had) return; stale = true; if (!location.hash.startsWith('#/t/')) location.reload(); });
+    sw.register('sw.js').then(r => document.addEventListener('visibilitychange', () => { if (!document.hidden) r.update().catch(() => { }); })).catch(() => { });
+  }
   route();
 })();
