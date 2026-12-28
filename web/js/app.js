@@ -35,16 +35,33 @@
     view.querySelector('.search').oninput = e => draw(e.target.value); draw(''); cleanup = clock();
   }
 
+  /* Senarai soalan dan jawapan daripada borang asal */
+  function answers(d) {
+    const out = [], seen = new Set(), tx = e => (e ? e.innerText || '' : '').replace(/\s+/g, ' ').trim(), lab = e => e.closest('label') || (e.id && d.querySelector(`label[for="${e.id}"]`));
+    const bare = (c, own) => { const k = c.cloneNode(true); k.querySelectorAll('label:has(input),input,select,textarea,button,[role=button],svg,script,style,.ohd-note' + (own ? ',label' : '')).forEach(e => e.remove()); return k.textContent.replace(/\s+/g, ' ').trim(); };
+    const question = (c, own) => { for (let i = 0; c && c !== d.body && i < 4; i++, c = c.parentElement) { const s = bare(c, own); if (s && s.length < 260) return s; const p = c.previousElementSibling; if (p && !p.querySelector('input') && tx(p) && tx(p).length < 260 && !/^\d+$/.test(tx(p))) return tx(p); } return ''; };
+    for (const e of d.querySelectorAll('input,select,textarea')) {
+      if (/^(ic|manualInput|searchInput)$/i.test(e.id) || ['hidden', 'button', 'file'].includes(e.type)) continue;
+      if (e.type === 'radio') {
+        if (seen.has(e.name)) continue; seen.add(e.name); const all = [...d.querySelectorAll(`input[type=radio][name="${e.name}"]`)], on = all.find(x => x.checked); if (!on) continue;
+        let c = e.parentElement; while (c && !all.every(x => c.contains(x))) c = c.parentElement; if (c && c.closest('[hidden]')) continue;
+        const part = /^([a-z]\w*?)_q\d$/i.exec(e.name); out.push([(part ? part[1].replace(/_/g, ' ') + ' – ' : '') + question(c, true), tx(lab(on)) || on.value]);
+      } else if (e.type === 'checkbox') { if (e.checked) out.push([tx(lab(e)) || question(e.parentElement), '✓']); }
+      else { const v = e.tagName === 'SELECT' ? (e.selectedOptions[0] ? e.selectedOptions[0].text : '') : e.value.trim(); if (!v || !(lab(e) || e).offsetParent) continue; const q = [tx(lab(e)) || question(e.parentElement), lab(e) ? '' : e.placeholder].filter(Boolean).join(' – ') || e.id, bd = d.getElementById('score_' + e.id); if (/^(ic|no\. ?kp|nric)\b/i.test(q)) continue; out.push([q, v + (bd ? ` (${tx(bd)})` : '')]); }
+    }
+    return out.map(([q, a]) => q ? `${q.replace(/^(\d{1,2})\s*(?=[A-Za-z])/, '$1. ').replace(/[:*\s]+$/, '')}: ${a}` : a).join('\n');
+  }
+
   /* Alat asal dalam iframe + bar simpan/cetak */
   function framed(x) {
-    view.className = 'frame'; view.innerHTML = `<iframe title="${esc(nm(x))}" src="tools/${x.id}.html" allow="camera"></iframe><div class="bar"><button class="btn" id="sv">${t('Simpan', 'Save')}</button><button class="btn alt" id="pr">${t('Cetak / PDF', 'Print / PDF')}</button><button class="btn alt" id="sh">${t('Kongsi', 'Share')}</button></div>`;
+    view.className = 'frame'; view.innerHTML = `<iframe title="${esc(nm(x))}" src="tools/${x.id}.html" allow="camera"></iframe><div class="bar"><button class="btn" id="sv">${t('Simpan', 'Save')}</button><button class="btn alt" id="pr">${t('Hantar / Cetak', 'Send / Print')}</button></div>`;
     const f = view.querySelector('iframe');
     f.onload = () => { const w = f.contentWindow; if (!O.native) return; w.print = () => O.printHTML(nm(x), O.snapshot(f.contentDocument)); const ck = w.HTMLAnchorElement.prototype.click; w.HTMLAnchorElement.prototype.click = function () { if (this.download && /^(blob|data):/.test(this.href)) { const n = this.download; w.fetch(this.href).then(r => r.blob()).then(b => O.save(n, b)); } else ck.call(this); }; };
     const grab = () => {
       const d = f.contentDocument, v = ids => { for (const i of ids) { const e = d.getElementById(i); if (e && e.value && e.value.trim()) return e.value.trim(); } return ''; };
       const vis = s => [...d.querySelectorAll(s)].filter(e => e.offsetParent !== null && e.innerText.trim());
       const box = vis('.final-result.show, #verdict.show, .result.show, #resultCard.show, #overallVerdict'); if (!box.length) { O.toast(t('Lengkapkan borang dan kira keputusan dahulu', 'Complete the form and calculate a result first')); return null; }
-      const clean = e => { const c = [...e.querySelectorAll('.json-preview,.qr-payload-preview,button,.qr-section')], old = c.map(b => b.style.display); c.forEach(b => b.style.display = 'none'); const s = e.innerText; c.forEach((b, i) => b.style.display = old[i]); return s.replace(/\n{2,}/g, '\n').trim(); };
+      const clean = e => { const c = [...e.querySelectorAll('.json-preview,.qr-payload-preview,button,.qr-section')], old = c.map(b => b.style.display); c.forEach(b => b.style.display = 'none'); const s = e.innerText; c.forEach((b, i) => b.style.display = old[i]); return s.replace(/[ \t]*\t[ \t]*/g, ' – ').replace(/\n{2,}/g, '\n').trim(); };
       let txt = box.map(clean).join('\n'); const era = d.getElementById('eraSummaryBody'); if (era) txt += '\n' + [...era.rows].map(r => r.cells[0].innerText + ': ' + r.cells[1].innerText + ' (' + r.cells[3].innerText + ')').join('\n');
       const h = box.map(b => b.querySelector('.severity,.score-line,.bmi-value,.score-total,#rebaAction,#rulaAction,#rosaAction,#verdictText,#overallText')).find(Boolean);
       const big = d.querySelector('#rebaFinal,#rulaScore,#rosaScoreBig,.bmi-value'); let sum = ((big ? big.innerText.trim() + ' — ' : '') + ((h && h !== big && h.innerText) || d.querySelector('.category')?.innerText || '')).replace(/\s+/g, ' ').trim();
@@ -52,11 +69,10 @@
       if (x.id === 'LEO26_participants') { const pick = k => { const i = L.findIndex(l => l.startsWith(k)); const m = i < 0 ? null : (L[i] + ' ' + (L[i + 1] || '')).match(/(\d+) · (HIGH|LOW)/); return m ? m[1] + ' ' + m[2] : '—'; }; sum = `JC ${pick('Job Control')} · WD ${pick('Work Demand')} · JS ${pick('Job Support')}`; }
       else if (tot && !sum.includes(tot)) sum = sum ? tot.replace(sum, '').trim() + ' — ' + sum : tot;
       if (!sum) sum = L.slice(0, 2).join(' ');
-      return { tool: x.id, title: nm(x), name: O.mask(v(['name', 'patientName', 'participantName', 'userName', 'employeeName', x.id === 'REBA' || x.id === 'RULA' ? 'assessorName' : '_'])), site: v(['companyName', 'groupName', 'taskName']), summary: O.mask(sum).slice(0, 160), level: /very high|high risk|\bHIGH\b|severe|obese|poor practice|ADVANCED ERA REQUIRED$/i.test(sum) && !/no advanced/i.test(sum) ? 'high' : 'na', detail: O.mask(txt) };
+      return { tool: x.id, title: nm(x), name: O.mask(v(['name', 'patientName', 'participantName', 'userName', 'employeeName', x.id === 'REBA' || x.id === 'RULA' ? 'assessorName' : '_'])), site: v(['companyName', 'groupName', 'taskName']), summary: O.mask(sum).slice(0, 160), level: /very high|high risk|\bHIGH\b|severe|obese|poor practice|ADVANCED ERA REQUIRED$/i.test(sum) && !/no advanced/i.test(sum) ? 'high' : 'na', detail: O.mask(txt), answers: O.mask(answers(d)) };
     };
     $('#sv').onclick = () => { const r = grab(); if (r) O.rec.add(r); };
-    $('#sh').onclick = () => { const r = grab(); if (r) O.share(r); };
-    $('#pr').onclick = () => { const r = grab(); if (r) O.printHTML(r.title, O.report(r)); };
+    $('#pr').onclick = () => { const r = grab(); if (r) O.send(r); };
   }
   function tool(id) {
     const x = O.TOOLS.find(k => k.id === id); if (!x || typeof x.run === 'string') return go('#/');
@@ -72,13 +88,13 @@
     const draw = () => { $('#ls').innerHTML = list().map(r => `<button class="rec" data-i="${r.id}"><b>${esc(r.title)}</b> <span class="${r.level}">${LV[r.level]()}</span><br>${esc(r.summary)}<br><span class="mut">${esc([r.name, r.site, O.when(r.ts)].filter(Boolean).join(' · '))}</span></button>`).join('') || `<p class="mut">${t('Tiada padanan.', 'No match.')}</p>`; $('#ls').querySelectorAll('.rec').forEach(b => b.onclick = () => go('#/r/' + b.dataset.i)); };
     view.querySelector('.search').oninput = e => { q = e.target.value.toLowerCase(); draw(); }; $('#ft').onchange = e => { f = e.target.value; draw(); };
     const cell = v => { v = String(v); if (/^[=+\-@\t]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; };
-    $('#csv').onclick = () => O.save('ohd-rekod.csv', new Blob(['\ufeff' + [['Tarikh', 'Alat', 'Nama', 'Lokasi', 'Ringkasan', 'Tahap', 'Butiran'], ...list().map(r => [new Date(r.ts).toISOString(), r.title, r.name, r.site, r.summary, LV[r.level](), r.detail])].map(r => r.map(cell).join(',')).join('\r\n')], { type: 'text/csv' }));
+    $('#csv').onclick = () => O.save('ohd-rekod.csv', new Blob(['\ufeff' + [['Tarikh', 'Alat', 'Nama', 'Lokasi', 'Ringkasan', 'Tahap', 'Butiran', 'Jawapan'], ...list().map(r => [new Date(r.ts).toISOString(), r.title, r.name, r.site, r.summary, LV[r.level](), r.detail, r.answers || ''])].map(r => r.map(cell).join(',')).join('\r\n')], { type: 'text/csv' }));
     draw();
   }
   function record(id) {
     const r = O.rec.all().find(x => x.id === id); if (!r) return go('#/records'); $('#title').textContent = r.title;
-    view.innerHTML = `<div class="card res ${r.level}"><div class="mut">${esc([r.name, r.site, O.when(r.ts)].filter(Boolean).join(' · '))}</div><div class="big ${r.level}">${esc(r.summary)}</div><div class="pre" style="margin-top:12px">${esc(r.detail)}</div><div class="acts"><button class="btn" id="p">${t('Cetak / PDF', 'Print / PDF')}</button><button class="btn alt" id="s">${t('Kongsi', 'Share')}</button><button class="btn bad" id="d">${t('Padam', 'Delete')}</button></div></div>`;
-    $('#p').onclick = () => O.printHTML(r.title, O.report(r)); $('#s').onclick = () => O.share(r); $('#d').onclick = () => { if (confirm(t('Padam rekod ini?', 'Delete this record?'))) { O.rec.del(id); go('#/records'); } };
+    view.innerHTML = `<div class="card res ${r.level}"><div class="mut">${esc([r.name, r.site, O.when(r.ts)].filter(Boolean).join(' · '))}</div><div class="big ${r.level}">${esc(r.summary)}</div><div class="pre" style="margin-top:12px">${esc(r.detail)}</div>${r.answers ? `<details><summary>${t('Jawapan borang', 'Form answers')}</summary><div class="pre mut">${esc(r.answers)}</div></details>` : ''}<div class="acts"><button class="btn" id="p">${t('Hantar / Cetak', 'Send / Print')}</button><button class="btn bad" id="d">${t('Padam', 'Delete')}</button></div></div>`;
+    $('#p').onclick = () => O.send(r); $('#d').onclick = () => { if (confirm(t('Padam rekod ini?', 'Delete this record?'))) { O.rec.del(id); go('#/records'); } };
   }
 
   function settings() {

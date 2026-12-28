@@ -4,7 +4,7 @@
 
 https://syaifularis.github.io/ohd-superapp/
 
-Alat kesihatan pekerjaan untuk Android, iPhone dan Windows. 29 alat, berfungsi tanpa internet, dwibahasa BM/EN.
+Alat kesihatan pekerjaan untuk Android, iPhone dan Windows. 30 alat, berfungsi tanpa internet, dwibahasa BM/EN.
 
 | Peranti | Cara pasang |
 |---|---|
@@ -23,6 +23,9 @@ Dinaik taraf daripada projek asal [ihsanmyhealth-art/ohd-superapp](https://githu
 - **Snellen**: saiz huruf sebenar (tinggi huruf besar), penentukuran dengan sisi pendek kad.
 - **ERA**: had berat berasingan untuk lelaki dan wanita. **BMI**: had 25/30 dan had Asia. **Epworth**, **Alvarado** (skor 4), **JSLI** (skor >85): jurang tafsiran ditutup.
 - **Meter bunyi**: pemberat A/C sebenar dan LAeq tenaga (dahulu purata dB biasa). **WBGT**: jadual TLV/AL penuh.
+
+## Hantar dan cetak
+Setiap penilaian boleh dihantar melalui WhatsApp atau e-mel, dimuat turun sebagai PDF, dan dicetak (butang **Hantar / Cetak**).
 
 ## Privasi
 Rekod disimpan dalam peranti sahaja. No. KP disembunyikan sebelum rekod disimpan. Jangan simpan data pesakit dalam repo ini.
