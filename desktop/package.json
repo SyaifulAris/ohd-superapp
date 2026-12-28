@@ -1,4 +1,4 @@
-{ "name": "ohd-superapp-desktop", "version": "11.1.0", "private": true, "description": "OHD Superapp", "author": "Dr Syaiful Aris", "main": "main.js",
+{ "name": "ohd-superapp-desktop", "version": "11.2.0", "private": true, "description": "OHD Superapp", "author": "Dr Syaiful Aris", "main": "main.js",
   "scripts": { "start": "electron .", "dist": "electron-builder --win nsis --x64 --publish never" },
   "devDependencies": { "electron": "45.8.2", "electron-builder": "26.18.0" },
   "build": { "appId": "com.syaifularis.ohdsuperapp", "productName": "OHD Superapp", "files": ["main.js", "preload.js", "app/**/*"], "directories": { "output": "out" }, "electronLanguages": ["en-US", "ms"],

@@ -13,7 +13,7 @@ app.whenReady().then(() => {
   session.defaultSession.setPermissionRequestHandler((wc, p, cb, d) => cb(['media', 'geolocation', 'clipboard-sanitized-write'].includes(p) && own(d.requestingUrl)));
   Menu.setApplicationMenu(null);
   const w = new BrowserWindow({ width: 1180, height: 800, minWidth: 360, minHeight: 560, backgroundColor: '#0f3d3a', title: 'OHD Superapp', webPreferences: { preload: path.join(__dirname, 'preload.js'), sandbox: true, contextIsolation: true, nodeIntegration: false } });
-  const ext = u => { if (/^https:\/\//.test(u)) shell.openExternal(u); };
+  const ext = u => { if (/^(https:\/\/|mailto:)/.test(u)) shell.openExternal(u); };
   w.webContents.setWindowOpenHandler(({ url }) => { ext(url); return { action: 'deny' }; });
   w.webContents.on('will-navigate', (e, url) => { if (!own(url)) { e.preventDefault(); ext(url); } });
   app.on('second-instance', () => { if (w.isMinimized()) w.restore(); w.focus(); });

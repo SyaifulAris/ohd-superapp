@@ -3,6 +3,8 @@ package com.syaifularis.ohdsuperapp;
 import android.Manifest;
 import android.annotation.SuppressLint;
 import android.app.Activity;
+import android.content.ActivityNotFoundException;
+import android.content.ClipData;
 import android.content.ContentValues;
 import android.content.Context;
 import android.content.Intent;
@@ -30,6 +32,7 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.Toast;
+import androidx.core.content.FileProvider;
 import androidx.webkit.WebViewAssetLoader;
 import java.io.File;
 import java.io.FileOutputStream;
@@ -128,6 +131,29 @@ public class MainActivity extends Activity implements SensorEventListener {
         @JavascriptInterface public void stopLux() { runOnUiThread(() -> { luxOn = false; sensors.unregisterListener(MainActivity.this); }); }
         @JavascriptInterface public void share(String title, String text) {
             runOnUiThread(() -> startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_SUBJECT, title).putExtra(Intent.EXTRA_TEXT, text), title)));
+        }
+        /* target: whatsapp | email | any. PDF dilampirkan melalui FileProvider. */
+        @JavascriptInterface public void sendFile(String target, String name, String data, String subject, String text, String email) {
+            try {
+                File dir = new File(getCacheDir(), "share");
+                dir.mkdirs();
+                File[] old = dir.listFiles();
+                if (old != null) for (File x : old) x.delete();
+                File f = new File(dir, name.replaceAll("[^A-Za-z0-9._-]", "_"));
+                try (OutputStream o = new FileOutputStream(f)) { o.write(Base64.decode(data, Base64.DEFAULT)); }
+                Uri u = FileProvider.getUriForFile(MainActivity.this, getPackageName() + ".files", f);
+                Intent i = new Intent(Intent.ACTION_SEND).setType("application/pdf").putExtra(Intent.EXTRA_STREAM, u).putExtra(Intent.EXTRA_SUBJECT, subject).putExtra(Intent.EXTRA_TEXT, text).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                i.setClipData(ClipData.newRawUri(name, u));
+                if ("email".equals(target)) {
+                    if (!email.isEmpty()) i.putExtra(Intent.EXTRA_EMAIL, new String[]{email});
+                    i.setSelector(new Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:")));
+                }
+                runOnUiThread(() -> {
+                    if ("whatsapp".equals(target)) for (String p : new String[]{"com.whatsapp", "com.whatsapp.w4b"}) try { startActivity(new Intent(i).setPackage(p)); return; } catch (ActivityNotFoundException ignored) { }
+                    if ("email".equals(target)) try { startActivity(i); return; } catch (ActivityNotFoundException e) { i.setSelector(null); }
+                    startActivity(Intent.createChooser(i, subject));
+                });
+            } catch (Exception e) { say("Gagal hantar / Could not send"); }
         }
         @JavascriptInterface public void saveFile(String name, String mime, String data) {
             try {

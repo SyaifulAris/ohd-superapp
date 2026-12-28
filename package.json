@@ -1,1 +1,1 @@
-{"name":"ohd-superapp","version":"11.1.0","private":true,"type":"module","scripts":{"test":"node --test test/engines.test.mjs","build":"node build/build.mjs"},"dependencies":{"@resvg/resvg-js":"2.6.2","html5-qrcode":"2.3.8","lucide-static":"1.96.0"}}
+{"name":"ohd-superapp","version":"11.2.0","private":true,"type":"module","scripts":{"test":"node --test test/engines.test.mjs","build":"node build/build.mjs"},"dependencies":{"@resvg/resvg-js":"2.6.2","dejavu-fonts-ttf":"2.37.3","html5-qrcode":"2.3.8","jspdf":"4.2.1","lucide-static":"1.96.0","subset-font":"2.10.0"}}
