@@ -234,7 +234,7 @@
     ['EPC23', 'psy', 'EPC', 'EPC23', 'EPC23', 'Amalan majikan dan pelan PRiMA', 'Employer practice and PRiMA plan'],
     ['JSLI', 'psy', 'JSLI', 'Tahap stres kerja', 'Job stress inventory', '20 soalan, BM dan BI', '20 items, BM and EN'],
     ['PHQ9', 'psy', 'PHQ', 'PHQ-9', 'PHQ-9', 'Saringan kemurungan', 'Depression screening'],
-    ['ffw', 'clin', 'FFW', 'Fitness for Work (majikan)', 'Fitness for Work (employer)', 'Laporan kecergasan bekerja kepada majikan', 'Fitness report to the employer', ffw],
+    ['ffw', 'ffw', 'FFW', 'Fitness for Work (majikan)', 'Fitness for Work (employer)', 'Laporan kecergasan bekerja kepada majikan', 'Fitness report to the employer', ffw],
     ['audio', 'clin', 'STS', 'Audiometri: STS', 'Audiometry: STS', 'Banding audiogram, kesan STS', 'Compare audiograms, detect STS', audio],
     ['Snellen', 'clin', 'E', 'Carta Snellen 1 meter', 'Snellen chart 1 metre', 'Ketajaman penglihatan', 'Visual acuity'],
     ['BMI', 'clin', 'BMI', 'BMI', 'BMI', 'Had WHO dan Asia', 'WHO and Asian cut-offs'],
@@ -248,5 +248,5 @@
     ['hirarc', 'saf', '5×5', 'HIRARC', 'HIRARC', 'Kenal pasti hazard, nilai risiko', 'Identify hazards, rate risk', hirarc],
     ['stats', 'saf', 'FR', 'Statistik kemalangan', 'Accident statistics', 'Kadar kemalangan, kekerapan, keterukan', 'Incident, frequency, severity rates', stats]
   ].map(x => ({ id: x[0], cat: x[1], code: x[2], ms: x[3], en: x[4], dms: x[5], den: x[6], run: x[7] }));
-  O.CATS = [['env', 'Persekitaran kerja', 'Work environment', '#0b6e69'], ['ergo', 'Ergonomik', 'Ergonomics', '#a85b00'], ['psy', 'Psikososial', 'Psychosocial', '#7a4b9c'], ['clin', 'Saringan klinikal', 'Clinical screening', '#2561a8'], ['saf', 'Keselamatan', 'Safety', '#b3261e']];
+  O.CATS = [['ffw', 'Laporan kepada majikan', 'Report to employer', '#0b6e69'], ['env', 'Persekitaran kerja', 'Work environment', '#0b6e69'], ['ergo', 'Ergonomik', 'Ergonomics', '#a85b00'], ['psy', 'Psikososial', 'Psychosocial', '#7a4b9c'], ['clin', 'Saringan klinikal', 'Clinical screening', '#2561a8'], ['saf', 'Keselamatan', 'Safety', '#b3261e']];
 })();
