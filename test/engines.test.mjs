@@ -50,3 +50,14 @@ test('FFW pekerja: cadangan', () => {
   for (const v of Object.values(D.TASK)) for (const k of v[2].split(' ').filter(Boolean)) assert.ok(D.TEST[k], k); for (const k in D.TASK) if (D.TASK[k][1]) assert.ok(D.noTask(k).w[0] && D.noTask(k).w[1], k);
   assert.deepEqual(O.TOOLS.map(x => x.id), ['ffwe', 'ffw']);
 });
+test('Penyakit pekerjaan: carta keputusan', () => {
+  const O = globalThis.OHD; (0, eval)(fs.readFileSync(new URL('../web/js/od.js', import.meta.url), 'utf8')); assert.deepEqual(O.TOOLS.map(x => x.id), ['od', 'ffwe', 'ffw']);
+  const ok = { dx: 'y', crit: 'y', prior: 'n', ev: 'y', type: 'y', int: 'y', dur: 'y', time: 'y', cons: 'y', alone: 'n', main: 'y' }, r = o => O.odEval({ ...ok, ...o }).out;
+  assert.equal(r({}), 'od'); assert.equal(r({ dx: 'n' }), 'dx'); assert.equal(r({ crit: 'n' }), 'dx');
+  for (const k of ['type', 'int', 'dur', 'time']) { assert.equal(r({ [k]: 'n' }), 'not', k); assert.equal(r({ [k]: 'u' }), 'ind', k); assert.equal(r({ [k]: 'p' }), 'wr', k); }
+  for (const o of [{ ev: 'n' }, { ev: 'u' }, { ev: 'n', int: 'n' }, { cons: 'n' }, { alone: 'y', cons: 'n' }, { alone: 'u' }, { main: 'u' }, { valid: false }, { valid: false, int: 'n' }, { prior: 'y', worse: 'u' }, { prior: 'u' }]) assert.equal(r(o), 'ind', JSON.stringify(o));
+  assert.equal(r({ alone: 'y' }), 'not'); assert.equal(r({ main: 'n' }), 'wr'); assert.equal(r({ prior: 'y', worse: 'y' }), 'agg'); assert.equal(r({ prior: 'y', worse: 'n' }), 'not'); assert.equal(r({ prior: 'y', worse: 'y', type: 'n' }), 'not');
+  const c = O.odCalc; near(c.a8(3, 8), 3, .001); near(c.a8(4, 2), 2, .001); near(c.nil(85, 30), 99.8, .05); near(c.nil(90, 10), 100, .001); near(c.hse('m', 2, 0, 1, 0, 0), 25, .001); near(c.hse('m', 2, 0, 2, 0, 0), 33.33, .01); near(c.hse('m', 2, 0, 3, 0, 0), 37.5, .001); near(c.hse('f', 4, 1, 1, 50, 20), 1.2, .001);
+  const n = (id, o, m) => O.odNotify(id, o, m).map(x => x[1]).join(' '); assert.match(n('noise', 'od'), /item 35/); assert.match(n('havs', 'od', true), /WEHU form D1/); assert.match(n('back', 'od'), /Not named/); assert.doesNotMatch(n('cts', 'not'), /within 7 days/); assert.match(n('pest', 'ind'), /Pesticides Act/); assert.match(n('derm', 'ind'), /7-day limit/);
+  const T = O.ffwData; for (const [k, d] of Object.entries(O.odData.D)) { for (const f of ['n', 'dx', 'ty', 'it', 'du', 'la', 'ct']) assert.equal(d[f] && d[f].length, 2, k + f); assert.ok(d.pf.every(x => x.length === 2)); if (d.f[0]) assert.ok(T.COND[d.f[0]], k); if (d.f[1]) assert.ok(T.TASK[d.f[1]], k); if (d.nad === '?') assert.ok(d.nq, k); }
+});
