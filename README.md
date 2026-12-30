@@ -4,7 +4,7 @@
 
 https://syaifularis.github.io/ohd-superapp/
 
-Alat kesihatan pekerjaan untuk Android, iPhone dan Windows. 32 alat, berfungsi tanpa internet, dwibahasa BM/EN.
+Alat kesihatan pekerjaan untuk Android, iPhone dan Windows. 33 alat, berfungsi tanpa internet, dwibahasa BM/EN.
 
 | Peranti | Cara pasang |
 |---|---|
@@ -20,6 +20,7 @@ Dinaik taraf daripada projek asal [ihsanmyhealth-art/ohd-superapp](https://githu
 - **Cornell (CMDQ)**: pemberat kekerapan 0, 1.5, 3.5, 5, 10.
 - **MMSE**: markah diberi oleh penilai, bukan automatik apabila teks ditaip.
 - **PHQ-9**: ayat penuh, dan amaran keselamatan apabila item 9 positif.
+- **GAD-7** (baharu): saringan kebimbangan BM/EN, titik potong 8 bagi versi Melayu.
 - **Snellen**: saiz huruf sebenar (tinggi huruf besar), penentukuran dengan sisi pendek kad.
 - **ERA**: had berat berasingan untuk lelaki dan wanita. **BMI**: had 25/30 dan had Asia. **Epworth**, **Alvarado** (skor 4), **JSLI** (skor >85): jurang tafsiran ditutup.
 - **Meter bunyi**: pemberat A/C sebenar dan LAeq tenaga (dahulu purata dB biasa). **WBGT**: jadual TLV/AL penuh.

@@ -61,3 +61,9 @@ test('Penyakit pekerjaan: carta keputusan', () => {
   const n = (id, o, m) => O.odNotify(id, o, m).map(x => x[1]).join(' '); assert.match(n('noise', 'od'), /item 35/); assert.match(n('havs', 'od', true), /WEHU form D1/); assert.match(n('back', 'od'), /Not named/); assert.doesNotMatch(n('cts', 'not'), /within 7 days/); assert.match(n('pest', 'ind'), /Pesticides Act/); assert.match(n('derm', 'ind'), /7-day limit/);
   const T = O.ffwData; for (const [k, d] of Object.entries(O.odData.D)) { for (const f of ['n', 'dx', 'ty', 'it', 'du', 'la', 'ct']) assert.equal(d[f] && d[f].length, 2, k + f); assert.ok(d.pf.every(x => x.length === 2)); if (d.f[0]) assert.ok(T.COND[d.f[0]], k); if (d.f[1]) assert.ok(T.TASK[d.f[1]], k); if (d.nad === '?') assert.ok(d.nq, k); }
 });
+test('GAD-7: skor', () => {
+  const O = globalThis.OHD; O.TOOLS = [{ id: 'PHQ9' }, { id: 'ffw' }]; (0, eval)(fs.readFileSync(new URL('../web/js/gad.js', import.meta.url), 'utf8')); assert.deepEqual(O.TOOLS.map(x => x.id), ['PHQ9', 'gad7', 'ffw']);
+  const g = n => O.gadScore(Array.from({ length: 7 }, (_, i) => Math.max(0, Math.min(3, n - 3 * i))));
+  for (const [n, b, pos] of [[0, 0, false], [4, 0, false], [5, 1, false], [7, 1, false], [8, 1, true], [9, 1, true], [10, 2, true], [14, 2, true], [15, 3, true], [21, 3, true]]) { const x = g(n); assert.equal(x.s, n); assert.equal(x.b, b, n); assert.equal(x.pos, pos, n); }
+  assert.equal(O.gadScore([0, 0, 0, 0, 0, 0, null]), null); assert.equal(O.gadScore([1, 2]), null); assert.equal(O.gadItems.length, 7);
+});
