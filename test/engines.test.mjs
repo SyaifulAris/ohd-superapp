@@ -67,3 +67,9 @@ test('GAD-7: skor', () => {
   for (const [n, b, pos] of [[0, 0, false], [4, 0, false], [5, 1, false], [7, 1, false], [8, 1, true], [9, 1, true], [10, 2, true], [14, 2, true], [15, 3, true], [21, 3, true]]) { const x = g(n); assert.equal(x.s, n); assert.equal(x.b, b, n); assert.equal(x.pos, pos, n); }
   assert.equal(O.gadScore([0, 0, 0, 0, 0, 0, null]), null); assert.equal(O.gadScore([1, 2]), null); assert.equal(O.gadItems.length, 7);
 });
+test('Laporan FFW Word', async () => {
+  const O = globalThis.OHD; O.TOOLS = [{ id: 'ffw', run() {} }]; (0, eval)(fs.readFileSync(new URL('../web/js/word.js', import.meta.url), 'utf8'));
+  const x = async (l, d) => new TextDecoder().decode(await O.ffwDocx(l, d).arrayBuffer()), ms = await x('ms'), en = await x('en');
+  assert.match(ms, /Templat ini draf kerja/); assert.match(en, /10\. Employer’s reply/); assert.doesNotMatch(ms + en, /undefined|NaN|\[object/);
+  const f = await x('en', { name: 'A <b> & C', why: '1', out: 'adj', ms: [{ k: 1, t: 'Lifting', w: 'Max 10 kg', d: '4 weeks' }], st: [], fn: [] }); assert.match(f, /A &lt;b&gt; &amp; C/); assert.match(f, /1\. Lifting: Max 10 kg/); assert.doesNotMatch(f, /undefined|NaN|delete before sending|Work-relatedness/);
+});

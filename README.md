@@ -26,7 +26,7 @@ Dinaik taraf daripada projek asal [ihsanmyhealth-art/ohd-superapp](https://githu
 - **Meter bunyi**: pemberat A/C sebenar dan LAeq tenaga (dahulu purata dB biasa). **WBGT**: jadual TLV/AL penuh.
 
 ## Hantar dan cetak
-Setiap penilaian boleh dihantar melalui WhatsApp atau e-mel, dimuat turun sebagai PDF, dan dicetak (butang **Hantar / Cetak**).
+Setiap penilaian boleh dihantar melalui WhatsApp atau e-mel, dimuat turun sebagai PDF, dan dicetak (butang **Hantar / Cetak**). Laporan FFW kepada majikan juga ada sebagai templat Word kosong (BM/EN) dan boleh dimuat turun dalam Word selepas diisi.
 
 ## Privasi
 Rekod disimpan dalam peranti sahaja. No. KP disembunyikan sebelum rekod disimpan. Jangan simpan data pesakit dalam repo ini.
